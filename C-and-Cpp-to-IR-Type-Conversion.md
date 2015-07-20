@@ -4,7 +4,7 @@ The purpose of this page is to standardize and document the way C/C++ types are 
 
 ## Primitive Types
 
-C type | IR
+C type | IR type
 ----|----
 `bool` | `bool`
 `char` | `char`
