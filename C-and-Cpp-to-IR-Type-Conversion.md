@@ -4,12 +4,26 @@ The purpose of this page is to standardize and document the way C/C++ types are 
 
 ## Primitive Types
 
+C type | IR
+----|----
+`bool` | `bool`
+`char` | `char`
+`short` | `int<2>`
+`int` | `int<4>`
+`long` | `int<8>`
+`float` | `real<4>`
+`double` | `real<8>`
+
+
+
+## Type Modifiers
+
 C r-value type | IR
 ----|----
-`int` | `ref<int<4>>`
-`const int` | `src<int<4>>`
-
-
+`T` | `ref<T>`
+`const T` | `src<T>`
+`mutable T` | `ref<T>`
+`volatile T` | `ref<T>`
 
 
 ## C Arrays and Pointers Types
