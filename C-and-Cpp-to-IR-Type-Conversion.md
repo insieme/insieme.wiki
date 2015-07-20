@@ -7,9 +7,12 @@ The purpose of this page is to standardize and document the way C/C++ types are 
 C r-value type | IR
 ----|----
 `int` | `ref<int<4>>`
+`const int` | `src<int<4>>`
 
 
-## Array and Vector Types
+
+
+## C Arrays and Pointers Types
 
 C variable declaration | IR
 ----|----
