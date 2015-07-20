@@ -6,6 +6,13 @@ The purpose of this page is to standardize and document the way C/C++ types are 
 
 C r-value type | IR
 ----|----
+`int` | `ref<int<4>>`
+
+
+## Array and Vector Types
+
+C r-value type | IR
+----|----
 `int a[15]` | `ref<vector<int<4>,15>> a = ref.var(vector<int<4>,15>>)`
 `int a[12][15]` | `ref<vector<vector<int<4>,15>,12>> a = ref.var(...)`
 `int a[20][12][15]` | `ref<vector<vector<vector<int<4>,15>,12>,20>> a = ref.var(...)`
@@ -25,11 +32,7 @@ C r-value type | IR
 `int a [n][10]`| `??? `
 `int a [10][n]` |` ??? `
 
-## Array and Vector Types
-
-
 ## Reverence Types
 
  
-
 
