@@ -11,10 +11,10 @@ C r-value type | IR
 
 ## Array and Vector Types
 
-C r-value type | IR
+C variable declaration | IR
 ----|----
 `int a[15]` | `ref<vector<int<4>,15>> a = ref.var(vector<int<4>,15>>)`
-`int a[12][15]` | `ref<vector<vector<int<4>,15>,12>> a = ref.var(...)`
+`int a[12][15]` | `ref<vector<vector<int<4>,15>,12>> a = ref.var(vector<vector<int<4>,15>,12>)`
 `int a[20][12][15]` | `ref<vector<vector<vector<int<4>,15>,12>,20>> a = ref.var(...)`
 `int*a` | `ptr<int<4>> a = ref.var(ref.null());`
 `int(*a)[15]` | `ptr<vector<int<4>,15>> a = ref.var(ref.null())`
