@@ -51,27 +51,44 @@ For IR 1.5 we use `ref<T>` as an abbreviation for `ref<T,x,y,z>` where the actua
 
 C/C++ utilizes a set of implicit conversions between arrays and pointers to simplify (or confuse) the life of software developers. In INSPIRE, those two concepts are separated. 
 
-* Arrays/Vectors are a pattern to organize data (value constructors). They represent a homogeneous list of elements. 
+* Arrays are a pattern to organize data (value constructors). They represent a homogeneous list of elements. 
 * References, as described above, are utilized for dealing with addressing issues
 
-However, to facilitate pointer operations, a derived type and set of operators are defined.
-TODO: continue here
+However, to facilitate pointer operations, a derived type and set of operators are defined. Definitions for arrays, vectors and pointers are as follows:
 
+An array is a value of type
+```
+array<T>
+```
+where `T` is the type of the individual elements. The size of the array is determined with the value initialization during runtime and can not be altered afterwards. Arrays for which the size can be determined during compile time have the type
+```
+vector<T,s>
+```
+where `T` is the type of the individual elements and `s` is the number of elements in the vector. For instance,
+```
+array<int<4>>
+```
+is an array of integers which's size is determined in the initialization during runtime, while 
+```
+vector<int<4>,10>
+```
+is an array of 10 integers. Both, arrays and vectors have full value semantic in the IR. Thus, values can be passed as arguments and assigned. However, the C backend will not support value semantic for arrays of statically unknown size (to be implemented if required).
+
+The following list of variable declarations demonstrates the proper usage:
 
 
 C variable declaration | IR type
 ----|----
-`int a[15]` | `ref<vector<int<4>,15>> a = ref.var(vector<int<4>,15>>)`
-`int a[12][15]` | `ref<vector<vector<int<4>,15>,12>> a = ref.var(vector<vector<int<4>,15>,12>)`
-`int a[20][12][15]` | `ref<vector<vector<vector<int<4>,15>,12>,20>> a = ref.var(vector<vector<vector<int<4>,15>,12>,20>)`
-`int*a` | `ptr<int<4>> a = ref.var(ref.null());`
-`int(*a)[15]` | `ptr<vector<int<4>,15>> a = ref.var(ref.null())`
-`int(*a)[12][15]` | `ptr<vector<vector<int<4>,15>,12>> a = ref.var(ref.null())`
-`int(*a)[20][12][15]` | `ptr<vector<vector<vector<int<4>,15>,12>,20>> a = ref.var(ref.null())`
-`int(*a)[]` | `ptr<array<int<4>,1>> a = ref.var(ref.null())`
-`int(*a)[][15]` | `ptr<array<vector<int<4>,15>,1>> a = ref.var(ref.null())`
-`int(*a)[][12][15]` | `ptr<array<vector<vector<int<4>,15>,12>,1>> a = ref.var(ref.null())`
-`int a[s]` | `ref<array<int<4>,1>> a = ref.var(array.create(int<4>,vector.init([2])))`
+`int a[15]` | `ref<vector<int<4>,15>> a = ref.var(vector<int<4>,15>)`
+`int a[12][15]` | `ref<vector<vector<int<4>,15>,12>> a = ref.var(...)`
+`int a[20][12][15]` | `ref<vector<vector<vector<int<4>,15>,12>,20>> a = ref.var(...)`
+`int a[s]` | `int<4> _s = s; ref<array<int<4>>> a = ref.var(array.create(int<4>,_s));`
+`int a[s][t]` | ???
+`int a[s][t][u]` | ???
+`int a[s][15]` | `int<4> _s = s; ref<array<vector<int<4>,15>>> a = ref.var(array.create(vector<int<4>,15>,_s)`
+`int a[15][s]` | `int<4> _s = s; ref<vector<array<int<4>>,15>> a = ref.var(array.create(vector<int<4>,15>,_s)`
+
+
 `int a[s][s+1]` | `ref<array<int<4>,2>> a = ref.var(array.create(int<4>,vector.init([s,s+1])))`
 `int a[s][s+1][s+2]` | `ref<array<int<4>,3>> a = ref.var(array.create(int<4>,vector.init([s,s+1,s+2])))`
 `int(*a)[][s]` | `ref<array<int<4>,2>> a = ref.var(ref.null())`
@@ -79,6 +96,17 @@ C variable declaration | IR type
 `int(*a)[][s][s+1][s+2]` | `ref<array<int<4>,4>> a = ref.var(ref.null())`
 `int a [n][10]`| `??? `
 `int a [10][n]` |` ??? `
+
+C variable declaration | IR type
+----|----
+`int*a` | `ptr<int<4>> a = ref.var(ref.null());`
+`int(*a)[15]` | `ptr<vector<int<4>,15>> a = ref.var(ref.null())`
+`int(*a)[12][15]` | `ptr<vector<vector<int<4>,15>,12>> a = ref.var(ref.null())`
+`int(*a)[20][12][15]` | `ptr<vector<vector<vector<int<4>,15>,12>,20>> a = ref.var(ref.null())`
+`int(*a)[]` | `ptr<array<int<4>,1>> a = ref.var(ref.null())`
+`int(*a)[][15]` | `ptr<array<vector<int<4>,15>,1>> a = ref.var(ref.null())`
+`int(*a)[][12][15]` | `ptr<array<vector<vector<int<4>,15>,12>,1>> a = ref.var(ref.null())`
+
 
 ## Reference Types
 
