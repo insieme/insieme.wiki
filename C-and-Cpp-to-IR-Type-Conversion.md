@@ -58,21 +58,19 @@ However, to facilitate pointer operations, a derived type and set of operators a
 
 An array is a value of type
 ```
-array<T>
+array<T,s>
 ```
-where `T` is the type of the individual elements. The size of the array is determined with the value initialization during runtime and can not be altered afterwards. Arrays for which the size can be determined during compile time have the type
+where `T` is the type of the individual elements and 's' an (expression) variable or a literal of a sub-type of `uint<8>` describing the number of elements. If 's' is a literal, the array is a *fixed-length* array, otherwise a *variable-length* array. For instance,
 ```
-vector<T,s>
+array<int<4>,12>
 ```
-where `T` is the type of the individual elements and `s` is the number of elements in the vector. For instance,
+is an array of 12 integers, while 
 ```
-array<int<4>>
+array<int<4>,v5>
 ```
-is an array of integers which's size is determined in the initialization during runtime, while 
-```
-vector<int<4>,10>
-```
-is an array of 10 integers. Both, arrays and vectors have full value semantic in the IR. Thus, values can be passed as arguments and assigned. However, the C backend will not support value semantic for arrays of statically unknown size (to be implemented if required).
+is an array of integers where the number of elements is determined by the (free) variable `v5`. If the length of an array 
+
+Arrays have full value semantic in the IR. Thus, values can be passed as arguments and assigned. However, the C backend will not support value semantic for arrays of statically unknown size (to be implemented if required).
 
 The following list of variable declarations demonstrates the proper usage:
 
