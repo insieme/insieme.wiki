@@ -22,7 +22,7 @@ This modification comprises a variety of major and minor modifications in Inspir
 - Type System
   - the addition of [dependent types](#dependent-types) to model dynamically sized arrays
   - the integration of member functions into [struct types](#class-type) to eliminate the class-meta-information annotation
-  - the combination of recursive types constructs, structs and unions types
+  - the combination of [recursive types constructs, structs and unions types](#unified-recursive-types)
   - the combination of ref/src/sink into a single, parameterized type to
     - avoid redundent overloads of ref-operators
     - to model const / volatile qualifiers
@@ -83,7 +83,27 @@ As a consequence, expressions and statements may be nested within types. Thus th
 
 
 ### Unified Recursive Types ###
-- structs and unions are always defined in the context of a recursive type
+
+The nesting of member functions within the corresponding struct type imposes the problem of referencing to the enclosing type within the nested function. Due to the pure tree structure of inspire, excluding cycles in the node structure, the a viable solution is the pattern utilized for modeling recursive types and functions. In particular, the recursive type approach already provides a concrete solution for this purpose.
+
+However, since due to the introduction of member functions recursive type will become omnipresent within C++ applications -- every class type will be a recursive type -- recursive types, structs and unions are combined. Just like every lambda is a potential recursive lambda, every struct and union will become a potential recursive type.
+
+The corresponding modifications include:
+- the struct and union type nodes will be no longer types but supporting nodes
+- the RecTypeBinding will be limited to struct and unions, not general types
+- optional: recursive variables types become distinct type variable nodes
+
+Consequently, what used to be the type
+```
+struct { x : int<4> }
+```
+will become
+```
+rec A . { A -> struct { x : int<4> } }
+```
+which might still be pretty printed in its old form (as are none-recursive lambda expressions).
+
+The benefit of this modification is that within the context of any struct or union type there is a way of referencing the enclosing type.
 
 
 ## Expressions ##
