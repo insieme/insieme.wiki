@@ -20,20 +20,22 @@ and should provide solutions for all those issues.
 This modification comprises a variety of major and minor modifications in Inspire as well as in the encoding of C/C++ constructs. The major modifications are:
 
 - Type System
-  - the addition of dependent types to model dynamically sized arrays
-  - the integration of member functions into struct types to eliminate the class-meta-information annotation
+  - the addition of [dependent types](#dependent-types) to model dynamically sized arrays
+  - the integration of member functions into [struct types](#class-type) to eliminate the class-meta-information annotation
   - the combination of recursive types constructs, structs and unions types
   - the combination of ref/src/sink into a single, parameterized type to
     - avoid redundent overloads of ref-operators
     - to model const / volatile qualifiers
     - to model C++ references and r-value references
   - the unification of arrays and vectors
+  - the addition of a virtual function type
   - the integration of a derived pointer type
 - Expressions
   - the implicit creation of memory locations for lambda parameters 
   - the modification of the semantic of CallExpr to enable forwarding and returning non-POD objects
   - the support of initializer expressions in lambdas modeling constructors
   - the addition of a let-expression for managing object life-cycles
+  - the addition of a dispatcher expression modeling a virtual function family
   - the addition of a function-to-ref-function converter
 - Statements
   - the addition of a let-statement for managing object life-cycles
@@ -62,7 +64,22 @@ Thus, the array size is stored bound to a constant IR variable `v1` and utilized
 
 
 ### Class Type ###
-- class type with member functions
+
+In C++ member functions, including in particular constructors and destructors, are closely related to their associated type. In the IR, this link must not be lost. In particular it also needs to be preserved upon modifications of the class-type.
+
+To this end, we are reshaping the struct type to enable the enumeration of member functions within the type node itself. The new struct type will contain the following fields:
+- a name
+- a list of base classes, each marked public/private and/or virtual
+- a map of constructor types to constructor implementations for the referenced type
+- a map of names/member function type pairs to corresponding lambda implementations, some marked virtual
+- a list name/member function type pairs enumerating pure-virtual member functions
+- a list of using clauses importing names from a base class into the namespace of the described class
+
+This list is supposed to enlist all member functions of the corresponding class type present in the input program. It serves two purposes:
+- provide a unique location for locating copy- or move-constructors to be implicitly invoked when passing arguments/results to/from functions and exception handlers
+- provide implementations for public interfaces to be exposed to intercepted generic code (e.g. STL containers)
+
+As a consequence, expressions and statements may be nested within types. Thus the sometimes for performance reasons exploited invariant of types only containing other types as sub-nodes becomes obsolete.
 
 
 ### Unified Recursive Types ###
