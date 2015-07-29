@@ -140,7 +140,7 @@ covering
 In the C++ code fragment 
 ```
 struct S { int mi; const std::pair<int,int>& mp; };
-S a { 1, {2,3} };           // the pair {2,3} lives until the end of the scope
+S a { 1, {2,3} };           // the pair {2,3} survives
 S* p = new S{ 1, {2,3} };   // dangling reference
 ```
 the declaration of `a` keeps the temporary pair object `{2,3}` alive until the end of the scope of `a`.
