@@ -38,7 +38,7 @@ This modification comprises a variety of major and minor modifications in Inspir
   - the addition of a dispatcher expression modeling a virtual function family
   - the addition of a function-to-ref-function converter
 - Statements
-  - the implicit handling of object-life-cycles for initialization expressions in declaration statements
+  - the implicit handling of [object-life-cycles for initialization expressions in declaration statements](#object-life-cycles-in-declaration-statements)
 
 
 The following sections cover those modifications in more detail.
