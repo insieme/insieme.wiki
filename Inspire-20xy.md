@@ -33,13 +33,13 @@ This modification comprises a variety of major and minor modifications in Inspir
 - Expressions
   - the implicit creation of memory locations for lambda parameters 
   - the modification of the semantic of CallExpr to enable forwarding and returning non-POD objects
+  - the implicit handling of object-life-cycles for full-expressions
   - the support of initializer expressions in lambdas modeling constructors
-  - the addition of a let-expression for managing object life-cycles
   - the addition of a dispatcher expression modeling a virtual function family
   - the addition of a function-to-ref-function converter
 - Statements
-  - the addition of a let-statement for managing object life-cycles
-  - the elimination of declaration statements
+  - the implicit handling of object-life-cycles for initialization expressions in declaration statements
+
 
 The following sections cover those modifications in more detail.
 
@@ -133,6 +133,18 @@ covering
 - modification of Lambdas to contain initializer expressions
 
 ## Statements ##
+
+
+### Object Life Cycles in Declaration Statements ###
+
+In the C++ code fragment 
+```
+struct S { int mi; const std::pair<int,int>& mp; };
+S a { 1, {2,3} };           // the pair {2,3} lives until the end of the scope
+S* p = new S{ 1, {2,3} };   // dangling reference
+```
+the declaration of `a` keeps the temporary pair object `{2,3}` alive until the end of the scope of `a`.
+
 
 - adding let-statements
 - removing declaration statements
