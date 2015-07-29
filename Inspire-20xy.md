@@ -108,6 +108,24 @@ The benefit of this modification is that within the context of any struct or uni
 
 ## Expressions ##
 
+### Let Expressions ###
+To manage the short-term life cycle of objects within expressions -- in clang referenced to as *ExpressionWithCleanups* -- a new expression type is introduced. An expression of the shape
+```
+let x = expr1 in expr2 before expr3
+```
+binds a new variable `x` to the value obtained by the evaluation of `expr1` before `expr2` is evaluated. After the evaluation of `expr2`, `expr3` is evaluated and the binding of `x` is eliminated.
+The value of the full expression is the value `expr2` is evaluated to.
+
+The let binding is intended to be utilized to manage the life-cycle of objects. For instance, the C++ call
+```
+f(f(a));
+```
+where `a` is of a class type `A` and the function `f` of the type `A(A)` can be modeled by 
+```
+let t1 = f(a) in f(t1) 
+f(f(a))
+```
+covering  
 - adding let-expressions
 - adding virtually dispatched functions
 - modification of Lambda parameter types
