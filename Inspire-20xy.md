@@ -32,7 +32,7 @@ This modification comprises a variety of major and minor modifications in Inspir
   - the integration of a derived pointer type
 - Expressions
   - the implicit creation of memory locations for lambda parameters 
-  - the modification of the semantic of CallExpr to enable forwarding and returning non-POD objects
+  - the modification of the semantic of CallExprs to enable the forwarding and returning of non-POD objects
   - the implicit handling of object-life-cycles for full-expressions
   - the support of initializer expressions in lambdas modeling constructors
   - the addition of a dispatcher expression modeling a virtual function family
