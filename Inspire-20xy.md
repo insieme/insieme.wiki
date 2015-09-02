@@ -116,7 +116,7 @@ In Inspire 1.3 the arguments of a `bind expression`, comprising the nested call 
 ref<int> x = 4;
 auto f = (int y) => add( *x + *x , y );
 x = 5;
-f(3);    // this is equivalent to g( 8 , 3 )
+f(3);    // this is equivalent to g(8,3)
 ```
 the argument expression `*x + *x` is evaluated at the creation site of the closure `f`. This resulted in the limitation that arguments to expressions may only contain variables of the scope bind-creation site or bind parameters exclusively, not a mixture of those. A code snippet like
 ```
@@ -128,7 +128,7 @@ has been malformed. To relax this constrain, the evaluation of the call within t
 ref<int> x = 4;
 auto f = (int y) => g( *x + *x , y );
 x = 5;
-f(3);    // this is equivalent to g( *x + *x , 3 ) = g( 5 + 5 , 3 ) = g( 10 , 3 )
+f(3);    // this is equivalent to g((*x)+(*x),3) = g(5+5,3) = g(10,3)
 ```
 and the second example 
 ```
@@ -139,9 +139,9 @@ is a valid code fragment with the following effects:
 ```
 ref<int> x = 4;
 auto f = (int y) => g( *x + y , y );
-f(3);    // this is equivalent to g( *x + 3 , 3 ) = g( 4 + 3 , 3 ) = g( 7 , 3)
+f(3);    // this is equivalent to g((*x)+3,3) = g(4+3,3) = g(7,3)
 x = 5;
-f(3);    // this is equivalent to g( *x + 3 , 3 ) = g( 5 + 3 , 3 ) = g( 8 , 3 )
+f(3);    // this is equivalent to g((*x)+3,3) = g(5+3,3) = g(8,3)
 ```
 
 
