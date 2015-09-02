@@ -37,7 +37,7 @@ This modification comprises a variety of major and minor modifications in Inspir
   - the support of initializer expressions in lambdas modeling constructors
   - the addition of a dispatcher expression modeling a virtual function family
   - the addition of a function-to-ref-function converter
-  - the exchange of a eager to a lazy evaluation of bind expression bodies
+  - the exchange of a (eager to a lazy evaluation of bind expression bodies)[#bind-expressions]
 - Statements
   - the implicit handling of [object-life-cycles for initialization expressions in declaration statements](#object-life-cycles-in-declaration-statements)
 
@@ -116,7 +116,7 @@ In Inspire 1.3 the arguments of a `bind expression`, comprising the nested call 
 ref<int> x = 4;
 auto f = (int y) => add( *x + *x , y );
 x = 5;
-f(3);    // this will produce add(4 + 4, + 3 )
+f(3);    // this is equivalent to g( 8 , 3 )
 ```
 the argument expression `*x + *x` is evaluated at the creation site of the closure `f`. This resulted in the limitation that arguments to expressions may only contain variables of the scope bind-creation site or bind parameters exclusively, not a mixture of those. A code snippet like
 ```
@@ -126,16 +126,23 @@ auto f = (int y) => add( *x + y , y );
 has been malformed. To relax this constrain, the evaluation of the call within the bind expression is redefined to be lazy-evaluated. Those, a bind expression is capturing all free variables of the given sub-expression, not the value of the evaluated expressions. Those, for the example above we get
 ```
 ref<int> x = 4;
-auto f = (int y) => add( *x + *x , y );
+auto f = (int y) => g( *x + *x , y );
 x = 5;
-f(3);    // this will produce add(5 + 5, + 3 )
+f(3);    // this is equivalent to g( *x + *x , 3 ) = g( 5 + 5 , 3 ) = g( 10 , 3 )
 ```
 and the second example 
 ```
 ref<int> x = 4;
-auto f = (int y) => add( *x + y , y );
+auto f = (int y) => g( *x + y , y );
 ```
-is a valid code fragment.
+is a valid code fragment with the following effects:
+```
+ref<int> x = 4;
+auto f = (int y) => g( *x + y , y );
+f(3);    // this is equivalent to g( *x + 3 , 3 ) = g( 4 + 3 , 3 ) = g( 7 , 3)
+x = 5;
+f(3);    // this is equivalent to g( *x + 3 , 3 ) = g( 5 + 3 , 3 ) = g( 8 , 3 )
+```
 
 
 ## Statements ##
