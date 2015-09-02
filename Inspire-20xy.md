@@ -37,6 +37,7 @@ This modification comprises a variety of major and minor modifications in Inspir
   - the support of initializer expressions in lambdas modeling constructors
   - the addition of a dispatcher expression modeling a virtual function family
   - the addition of a function-to-ref-function converter
+  - the exchange of a eager to a lazy evaluation of bind expression bodies
 - Statements
   - the implicit handling of [object-life-cycles for initialization expressions in declaration statements](#object-life-cycles-in-declaration-statements)
 
@@ -108,29 +109,34 @@ The benefit of this modification is that within the context of any struct or uni
 
 ## Expressions ##
 
-### Let Expressions ###
-To manage the short-term life cycle of objects within expressions -- in clang referenced to as *ExpressionWithCleanups* -- a new expression type is introduced. An expression of the shape
-```
-let x = expr1 in expr2 before expr3
-```
-binds a new variable `x` to the value obtained by the evaluation of `expr1` before `expr2` is evaluated. After the evaluation of `expr2`, `expr3` is evaluated and the binding of `x` is eliminated.
-The value of the full expression is the value `expr2` is evaluated to.
+### Bind Expressions ###
 
-The let binding is intended to be utilized to manage the life-cycle of objects. For instance, the C++ call
+In Inspire 1.3 the arguments of a `bind expression`, comprising the nested call expression, are evaluated eagerly at the creation side of the closure. Only bind-parameters are left for a substitution at the call site. For instance, in the code fragment
 ```
-f(f(a));
+ref<int> x = 4;
+auto f = (int y) => add( *x + *x , y );
+x = 5;
+f(3);    // this will produce add(4 + 4, + 3 )
 ```
-where `a` is of a class type `A` and the function `f` of the type `A(A)` can be modeled by 
+the argument expression `*x + *x` is evaluated at the creation site of the closure `f`. This resulted in the limitation that arguments to expressions may only contain variables of the scope bind-creation site or bind parameters exclusively, not a mixture of those. A code snippet like
 ```
-let t1 = f(a) in f(t1) 
-f(f(a))
+ref<int> x = 4;
+auto f = (int y) => add( *x + y , y );
 ```
-covering  
-- adding let-expressions
-- adding virtually dispatched functions
-- modification of Lambda parameter types
-- modification of CallExpr semantic
-- modification of Lambdas to contain initializer expressions
+has been malformed. To relax this constrain, the evaluation of the call within the bind expression is redefined to be lazy-evaluated. Those, a bind expression is capturing all free variables of the given sub-expression, not the value of the evaluated expressions. Those, for the example above we get
+```
+ref<int> x = 4;
+auto f = (int y) => add( *x + *x , y );
+x = 5;
+f(3);    // this will produce add(5 + 5, + 3 )
+```
+and the second example 
+```
+ref<int> x = 4;
+auto f = (int y) => add( *x + y , y );
+```
+is a valid code fragment.
+
 
 ## Statements ##
 
